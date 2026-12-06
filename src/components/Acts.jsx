@@ -73,33 +73,58 @@ export function ActII({sound}){
       return i;
     });
   };
-  // The stream runs from the tilted vial's mouth, in an arc, into the hexagram vessel.
+  // The stream runs from the tilted vial's spout, in a smooth arc, into the vessel's liquid.
   useLayoutEffect(()=>{
     if(v==null){setPath(null);return;}
+    let settleTimer;
     const calc=()=>{
       const bEl=bench.current,shEl=shelf.current,veEl=vessel.current,el=vials.current[v];
       if(!bEl||!shEl||!veEl||!el)return;
       const b=bEl.getBoundingClientRect(),sh=shEl.getBoundingClientRect(),ve=veEl.getBoundingClientRect();
       const svgEl=el.querySelector('svg');
-      const flaskRect=(svgEl||el).getBoundingClientRect();
+      if(!svgEl)return;
+
+      // Measure the unrotated shelf slot so tilting the vial doesn't shift the anchor math
+      const slotLeft=sh.left-b.left+el.offsetLeft;
+      const slotTop=sh.top-b.top+el.offsetTop;
+      const svgW=svgEl.clientWidth||el.offsetWidth;
+      const svgH=svgEl.clientHeight||(svgW*(130/80));
+      const scaleX=svgW/80;
+      const scaleY=svgH/130;
+
+      // Flask spout center in SVG space is (40, 6), rotated 36deg clockwise around pivot (40, 116)
       const th=36*Math.PI/180;
-      // Pivot is bottom-center of the flask; mouth sits ~92% up from the base along the flask axis
-      const pivotX=flaskRect.left-b.left+flaskRect.width/2;
-      const pivotY=flaskRect.top-b.top+flaskRect.height;
-      const mouthDist=flaskRect.height*.92;
-      const mx=pivotX+Math.sin(th)*mouthDist;
-      const my=pivotY-Math.cos(th)*mouthDist;
-      // Target inside the upper liquid/center of the hexagram vessel
-      const tx=ve.left-b.left+ve.width/2;
-      const ty=ve.top-b.top+ve.height*.38;
-      const ctrl1x=mx+(tx-mx)*.42;
-      const ctrl1y=Math.min(my,ty)-48;
-      const ctrl2x=tx-(tx-mx)*.25;
-      const ctrl2y=ty-64;
-      setPath({tx,ty,d:`M${mx.toFixed(1)} ${my.toFixed(1)}C${ctrl1x.toFixed(1)} ${ctrl1y.toFixed(1)} ${ctrl2x.toFixed(1)} ${ctrl2y.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`});
+      const cos=Math.cos(th),sin=Math.sin(th);
+      const px=40,py=116;
+      const sx=40-px,sy=6-py; // (0, -110)
+      const rotX=px+(sx*cos-sy*sin);
+      const rotY=py+(sx*sin+sy*cos);
+
+      const mx=slotLeft+rotX*scaleX;
+      const my=slotTop+rotY*scaleY;
+
+      // Aim into the liquid pool inside the lower-middle of the circular vessel
+      const tx=ve.left-b.left+ve.width*0.5;
+      const ty=ve.top-b.top+ve.height*0.56;
+
+      // Smooth parabolic pour: rise slightly out of the spout, then arc down into the brew
+      const spanX=tx-mx;
+      const ctrl1x=mx+spanX*0.35;
+      const ctrl1y=Math.min(my,ty)-Math.max(24,ve.height*0.18);
+      const ctrl2x=mx+spanX*0.72;
+      const ctrl2y=Math.min(my,ty)-Math.max(18,ve.height*0.14);
+
+      setPath({
+        tx,
+        ty,
+        d:`M${mx.toFixed(1)} ${my.toFixed(1)}C${ctrl1x.toFixed(1)} ${ctrl1y.toFixed(1)} ${ctrl2x.toFixed(1)} ${ctrl2y.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`
+      });
     };
-    calc();addEventListener('resize',calc);
-    return()=>removeEventListener('resize',calc);
+
+    calc();
+    settleTimer=setTimeout(calc,580);
+    addEventListener('resize',calc);
+    return()=>{clearTimeout(settleTimer);removeEventListener('resize',calc);};
   },[v]);
   const col=v==null?'#3a2a5a':VIAL_COLORS[v],s=v==null?null:STACK[v];
   return(
