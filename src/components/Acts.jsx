@@ -73,7 +73,7 @@ export function ActII({sound}){
       return i;
     });
   };
-  // The stream runs from the tilted vial's spout, in a smooth arc, into the vessel's liquid.
+  // The stream rises cleanly above neighboring flask necks, arcs over the shelf, and lands in the vessel.
   useLayoutEffect(()=>{
     if(v==null){setPath(null);return;}
     let settleTimer;
@@ -84,7 +84,6 @@ export function ActII({sound}){
       const svgEl=el.querySelector('svg');
       if(!svgEl)return;
 
-      // Measure the unrotated shelf slot so tilting the vial doesn't shift the anchor math
       const slotLeft=sh.left-b.left+el.offsetLeft;
       const slotTop=sh.top-b.top+el.offsetTop;
       const svgW=svgEl.clientWidth||el.offsetWidth;
@@ -92,27 +91,28 @@ export function ActII({sound}){
       const scaleX=svgW/80;
       const scaleY=svgH/130;
 
-      // Flask spout center in SVG space is (40, 6), rotated 36deg clockwise around pivot (40, 116)
+      // Flask spout center in SVG space (40, 6), rotated 36deg clockwise around pivot (40, 116)
       const th=36*Math.PI/180;
       const cos=Math.cos(th),sin=Math.sin(th);
       const px=40,py=116;
-      const sx=40-px,sy=6-py; // (0, -110)
+      const sx=40-px,sy=6-py;
       const rotX=px+(sx*cos-sy*sin);
       const rotY=py+(sx*sin+sy*cos);
 
       const mx=slotLeft+rotX*scaleX;
       const my=slotTop+rotY*scaleY;
 
-      // Aim into the liquid pool inside the lower-middle of the circular vessel
+      // Aim into the liquid pool inside the circular vessel
       const tx=ve.left-b.left+ve.width*0.5;
       const ty=ve.top-b.top+ve.height*0.56;
 
-      // Smooth parabolic pour: rise slightly out of the spout, then arc down into the brew
+      // Lift high enough to clear the tops of upright vials to the right, then sweep down into the vessel
+      const clearanceY=Math.min(my,ty)-Math.max(74,svgH*0.58);
       const spanX=tx-mx;
-      const ctrl1x=mx+spanX*0.35;
-      const ctrl1y=Math.min(my,ty)-Math.max(24,ve.height*0.18);
-      const ctrl2x=mx+spanX*0.72;
-      const ctrl2y=Math.min(my,ty)-Math.max(18,ve.height*0.14);
+      const ctrl1x=mx+spanX*0.28;
+      const ctrl1y=clearanceY;
+      const ctrl2x=mx+spanX*0.74;
+      const ctrl2y=clearanceY-10;
 
       setPath({
         tx,
