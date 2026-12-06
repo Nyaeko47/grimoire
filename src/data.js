@@ -1,10 +1,10 @@
 import {SPRITES as S} from './assets.js';
 
-export const PROFILE={
-  name:'Nyaeko',
-  role:'Game Dev · Backend · Frontend',
-  live:'',
-  repo:''
+export const PROFILE = {
+  name: 'Nyaeko',
+  role: 'Game Dev · Backend · Frontend',
+  live: '',
+  repo: 'https://github.com/Nyaeko47/grimoire'
 };
 
 export const STACK=[

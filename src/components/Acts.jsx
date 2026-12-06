@@ -3,8 +3,8 @@ import {SPRITES as S} from '../assets.js';
 import {CONTACT,INTENTS,PROFILE,STACK,VIAL_COLORS,WORKS} from '../data.js';
 
 const pad=n=>String(n).padStart(2,'0');
-const isPh=v=>/\[[A-Z_ :]+\]/.test(v);
-const Ext=({href,children})=>isPh(href)?<span className="ph">{href}</span>:<a href={href} target="_blank" rel="noreferrer">{children}</a>;
+const isPh=v=>!v||/\[[A-Z_ :]+\]/.test(v);
+const Ext=({href,children})=>isPh(href)?<span className="ph">{href||'Pending'}</span>:<a href={href} target="_blank" rel="noreferrer">{children}</a>;
 // Every sprite sits in a fixed box, contained and anchored to the bottom, so switching poses never shifts layout.
 const Sprite=({src,className=''})=><img className={'sprite '+className} src={src} alt="" draggable="false"/>;
 
@@ -25,11 +25,11 @@ export function ActI(){
         <h1 className="rv">{PROFILE.name}</h1>
         <p className="cap rv">{PROFILE.role}</p>
         {/* EDIT HERE: your philosophy */}
-        <p className="cap big rv">I build interfaces the way I would draw a ritual circle: every mark has a job, and nothing is there to look busy.</p>
+        <p className="cap big rv">UX over whatever—clear structure, honest feedback and nothing added just to fill space.</p>
         <dl className="plates rv">
-          <div><dt>Featured</dt><dd className="ph">[PROJECT_TITLE]</dd></div>
-          <div><dt>Live</dt><dd><Ext href={PROFILE.live}>open site</Ext></dd></div>
-          <div><dt>Repo</dt><dd><Ext href={PROFILE.repo}>view source</Ext></dd></div>
+          <div><dt>Focus</dt><dd>Game · Back · Front</dd></div>
+          <div><dt>Repo</dt><dd>{PROFILE.repo?<a href={PROFILE.repo} target="_blank" rel="noreferrer">Nyaeko47/grimoire</a>:<span className="ph">Not on GitHub yet</span>}</dd></div>
+          <div><dt>Live</dt><dd>{PROFILE.live?<a href={PROFILE.live} target="_blank" rel="noreferrer">Live Site</a>:<span className="ph">Unpublished</span>}</dd></div>
         </dl>
       </div>
     </section>);
@@ -71,7 +71,9 @@ export function ActII({sound}){
   useLayoutEffect(()=>{
     if(v==null)return;
     const calc=()=>{
-      const b=bench.current.getBoundingClientRect(),sh=shelf.current.getBoundingClientRect(),ve=vessel.current.getBoundingClientRect(),el=vials.current[v];
+      const bEl=bench.current,shEl=shelf.current,veEl=vessel.current,el=vials.current[v];
+      if(!bEl||!shEl||!veEl||!el)return;
+      const b=bEl.getBoundingClientRect(),sh=shEl.getBoundingClientRect(),ve=veEl.getBoundingClientRect();
       const th=36*Math.PI/180,H=el.offsetHeight*.9,bx=sh.left-b.left+el.offsetLeft+el.offsetWidth/2,by=sh.top-b.top+el.offsetTop+el.offsetHeight;
       const mx=bx+Math.sin(th)*H,my=by-Math.cos(th)*H,tx=ve.left-b.left+ve.width/2,ty=ve.top-b.top+ve.height*.3;
       setPath({tx,ty,d:`M${mx} ${my}C${mx+70} ${my-26} ${tx-26} ${ty-120} ${tx} ${ty}`});

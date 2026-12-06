@@ -8,16 +8,19 @@ export default function Scene({reduced}){
   const wrap=useRef(null),cv=useRef(null);
   useEffect(()=>{
     if(reduced)return;
-    const c=cv.current,b=c.getContext('2d'),d=Math.min(devicePixelRatio||1,2);
+    const c=cv.current,b=c?.getContext('2d');
+    if(!c||!b)return;
+    const d=Math.min(devicePixelRatio||1,2);
     let W,H,raf,last=0,a1=0,a2=0;const B=[],K=[],RG=[];
     const fit=()=>{W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;b.setTransform(d,0,0,d,0,0)};
     const frame=t=>{
+      if(!wrap.current||!cv.current)return;
       const dt=Math.min(t-last,50);last=t;a1+=dt;a2+=dt;
       const r=wrap.current.getBoundingClientRect(),s=r.width/1200,ox=r.left+640*s,oy=r.top+300*s;
       if(a1>380){a1=0;const bk=document.querySelector('.book')?.getBoundingClientRect();
         B.push({x:ox+(Math.random()-.5)*180*s,y:oy,r:(4+Math.random()*12)*Math.max(.8,s*1.3),v:.8+Math.random()*1.1,p:Math.random()*6,
           top:bk?bk.top+bk.height*(.1+Math.random()*.8):oy-H*.4,tx:bk?bk.left+bk.width*(.08+Math.random()*.84):ox,big:1})}
-      if(a2>50){a2=0;B.push({x:ox+(Math.random()-.5)*200*s,y:oy,r:1.5+Math.random()*2.5,v:.3+Math.random()*.5,p:0,top:oy-(14+Math.random()*30)*s,big:0})}
+      if(a2>50){a2=0;B.push({x:ox+(Math.random()-.5)*200*s,y:oy,r:1.5+Math.random()*2.5,v:.3+Math.random()*5,p:0,top:oy-(14+Math.random()*30)*s,big:0})}
       b.clearRect(0,0,W,H);
       for(let i=B.length-1;i>=0;i--){
         const q=B[i];q.y-=q.v*dt/16;q.x+=Math.sin(t/450+q.p)*.45+(q.big?(q.tx-q.x)*.005:0);
@@ -42,4 +45,3 @@ export default function Scene({reduced}){
     <canvas ref={cv} className="bub" aria-hidden="true"/>
   </>);
 }
-

@@ -148,23 +148,23 @@ h2{font:italic 500 clamp(2.6rem,6vw,4.8rem)/.95 var(--disp);text-shadow:3px 3px 
 @keyframes hop{30%{transform:translateY(-18px)}}
 
 /* ritual */
-#rg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;outline:0;background:radial-gradient(60% 50% at 50% 46%,#1c0f38,#090512 72%);transition:opacity 1.4s ease-in-out .55s}
+#rg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:1.1rem;padding:2rem 1rem;overflow:hidden;outline:0;background:radial-gradient(60% 50% at 50% 42%,#1c0f38,#090512 72%);transition:opacity 1.4s ease-in-out .55s}
 #rg.open{opacity:0;pointer-events:none}
 .rg-glow{position:absolute;inset:0;margin:auto;width:62vmin;height:62vmin;border-radius:50%;background:radial-gradient(circle,rgba(155,92,255,.38),transparent 66%);animation:breathe 4s ease-in-out infinite alternate}
 .sweep{position:absolute;inset:0;margin:auto;width:92vmin;height:92vmin;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 78%,rgba(155,92,255,.3) 92%,rgba(212,175,55,.4) 98%,transparent);-webkit-mask:radial-gradient(circle,transparent 38%,#000 40%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 38%,#000 40%,#000 70%,transparent 71%);animation:spin 7s linear infinite}
 .motes i{position:absolute;left:var(--x);bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--gold2);opacity:0;animation:mote var(--t) linear var(--s) infinite}
 @keyframes mote{0%{opacity:0;transform:translateY(0)}20%{opacity:.85}100%{opacity:0;transform:translateY(-75vh)}}
-.sigil{position:relative;width:min(72vmin,460px);overflow:visible;fill:none;stroke:var(--gold);stroke-width:.5;transition:transform 2s cubic-bezier(.5,0,.2,1),opacity 1.3s ease-in}
+.sigil{position:relative;width:min(64vmin,400px);overflow:visible;fill:none;stroke:var(--gold);stroke-width:.5;transition:transform 2s cubic-bezier(.5,0,.2,1),opacity 1.3s ease-in}
 #rg.open .sigil{transform:scale(2.7);opacity:0}
 .dr{stroke-dasharray:1;animation:draw 2.4s var(--ease) backwards;animation-delay:var(--d,0s)}
 .tick{animation:fadeIn 1.6s .5s backwards}
 .sigil .ring{transform-origin:0 0;animation:spin var(--sp,60s) linear infinite}.sigil .ring.rev{animation-direction:reverse}
 .sigil text{fill:var(--gold);stroke:none;font:5px var(--mono);letter-spacing:.18em}
 .core{fill:var(--gold2);stroke:none;animation:fadeIn 1.2s 2.4s backwards}
-.rg-title{position:absolute;bottom:13%;margin:0;text-align:center;font:italic 500 clamp(2rem,5vw,3.2rem)/1 var(--disp);animation:fadeUp 1.6s 2.5s backwards;transition:opacity 1s}
-.rg-title em{display:block;margin-top:.5rem;font:400 .66rem var(--mono);font-style:normal;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
+.rg-title{position:relative;z-index:2;margin:0;padding:.35rem 1.2rem;border-radius:999px;background:rgba(9,5,18,.82);box-shadow:0 0 28px 10px rgba(9,5,18,.9);text-align:center;font:italic 500 clamp(2rem,5vw,3.1rem)/1 var(--disp);animation:fadeUp 1.6s 2.5s backwards;transition:opacity 1s}
+.rg-title em{display:block;margin-top:.35rem;font:400 .66rem var(--mono);font-style:normal;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
 #rg.open .rg-title,#rg.open .rg-enter{opacity:0}
-.rg-enter{position:absolute;bottom:5%;padding:.4rem .2rem;background:none;border:0;border-bottom:1px solid var(--gold);color:var(--gold2);font:500 .7rem var(--mono);letter-spacing:.26em;text-transform:uppercase;cursor:pointer;animation:fadeUp 1.2s 3s backwards;transition:opacity .6s}
+.rg-enter{position:relative;z-index:2;justify-self:center;padding:.4rem .2rem;background:none;border:0;border-bottom:1px solid var(--gold);color:var(--gold2);font:500 .7rem var(--mono);letter-spacing:.26em;text-transform:uppercase;cursor:pointer;animation:fadeUp 1.2s 3s backwards;transition:opacity .6s}
 .flash{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 46%,rgba(255,236,170,.95),rgba(212,175,55,.35) 30%,transparent 62%)}
 #rg.open .flash{animation:flash 1.5s ease-out}
 @keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes fadeUp{from{opacity:0;translate:0 12px}}

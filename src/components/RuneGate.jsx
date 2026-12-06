@@ -30,7 +30,7 @@ export default function RuneGate({reduced,onDone,play}){
         <circle className="dr" pathLength="1" r="99" style={d('0s')}/><circle className="dr" pathLength="1" r="89" style={d('.3s')}/>
         <g className="ring rev" style={{'--sp':'48s'}}><circle className="tick" r="82" style={tk(82,36,.6,4)}/></g>
         <circle className="dr" pathLength="1" r="76" style={d('.7s')}/>
-        <g className="ring" style={{'--sp':'96s'}}><text textLength="405" lengthAdjust="spacing"><textPath href="#rgt">NYAEKO · THE GRIMOIRE · ARCANA · WORKS · FOLIOS · SUMMONS ·</textPath></text></g>
+        <g className="ring" style={{'--sp':'96s'}}><text textLength="405" lengthAdjust="spacing"><textPath href="#rgt">ARCANA · WORKS · FOLIOS · SUMMONS · ARCANA · WORKS ·</textPath></text></g>
         <circle className="dr" pathLength="1" r="56" style={d('1.1s')}/>
         <g className="ring rev" style={{'--sp':'72s'}}>
           <polygon className="dr" pathLength="1" points="0,-52 45,26 -45,26" style={d('1.4s')}/>
@@ -38,9 +38,9 @@ export default function RuneGate({reduced,onDone,play}){
         </g>
         <line className="dr" pathLength="1" x1="-56" y1="0" x2="56" y2="0" style={d('2.2s')}/><line className="dr" pathLength="1" x1="0" y1="-56" x2="0" y2="56" style={d('2.4s')}/>
         <polygon className="core" points="0,-10 10,0 0,10 -10,0"/>
-        {[0,90,180,270].map(a=><polygon key={a} className="core" transform={`rotate(${a})`} points="0,-107 3.5,-102 0,-97 -3.5,-102"/>)}
+        {[0,90,270].map(a=><polygon key={a} className="core" transform={`rotate(${a})`} points="0,-107 3.5,-102 0,-97 -3.5,-102"/>)}
       </svg>
-      <p className="rg-title">Nyaeko<em>The Grimoire</em></p>
+      <p className="rg-title">Grimoire<em>Nyaeko</em></p>
       <button className="rg-enter" onClick={go}>Enter the grimoire</button>
       <i className="flash"/>
     </div>
