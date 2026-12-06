@@ -66,17 +66,37 @@ function Vial({s,i,on,pick,reg}){
 export function ActII({sound}){
   const [v,setV]=useState(null),[path,setPath]=useState(null);
   const bench=useRef(null),shelf=useRef(null),vessel=useRef(null),vials=useRef([]);
-  const pick=i=>{setV(i);sound('chime')};
+  const pick=i=>{
+    sound('chime');
+    setV(prev=>{
+      if(prev===i){setPath(null);return null;}
+      return i;
+    });
+  };
   // The stream runs from the tilted vial's mouth, in an arc, into the hexagram vessel.
   useLayoutEffect(()=>{
-    if(v==null)return;
+    if(v==null){setPath(null);return;}
     const calc=()=>{
       const bEl=bench.current,shEl=shelf.current,veEl=vessel.current,el=vials.current[v];
       if(!bEl||!shEl||!veEl||!el)return;
       const b=bEl.getBoundingClientRect(),sh=shEl.getBoundingClientRect(),ve=veEl.getBoundingClientRect();
-      const th=36*Math.PI/180,H=el.offsetHeight*.9,bx=sh.left-b.left+el.offsetLeft+el.offsetWidth/2,by=sh.top-b.top+el.offsetTop+el.offsetHeight;
-      const mx=bx+Math.sin(th)*H,my=by-Math.cos(th)*H,tx=ve.left-b.left+ve.width/2,ty=ve.top-b.top+ve.height*.3;
-      setPath({tx,ty,d:`M${mx} ${my}C${mx+70} ${my-26} ${tx-26} ${ty-120} ${tx} ${ty}`});
+      const svgEl=el.querySelector('svg');
+      const flaskRect=(svgEl||el).getBoundingClientRect();
+      const th=36*Math.PI/180;
+      // Pivot is bottom-center of the flask; mouth sits ~92% up from the base along the flask axis
+      const pivotX=flaskRect.left-b.left+flaskRect.width/2;
+      const pivotY=flaskRect.top-b.top+flaskRect.height;
+      const mouthDist=flaskRect.height*.92;
+      const mx=pivotX+Math.sin(th)*mouthDist;
+      const my=pivotY-Math.cos(th)*mouthDist;
+      // Target inside the upper liquid/center of the hexagram vessel
+      const tx=ve.left-b.left+ve.width/2;
+      const ty=ve.top-b.top+ve.height*.38;
+      const ctrl1x=mx+(tx-mx)*.42;
+      const ctrl1y=Math.min(my,ty)-48;
+      const ctrl2x=tx-(tx-mx)*.25;
+      const ctrl2y=ty-64;
+      setPath({tx,ty,d:`M${mx.toFixed(1)} ${my.toFixed(1)}C${ctrl1x.toFixed(1)} ${ctrl1y.toFixed(1)} ${ctrl2x.toFixed(1)} ${ctrl2y.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`});
     };
     calc();addEventListener('resize',calc);
     return()=>removeEventListener('resize',calc);
