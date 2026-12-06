@@ -30,11 +30,11 @@ export const VIAL_COLORS=['#9b5cff','#d4af37','#e0709a','#5cc8c0'];
 const b=(id,variant,title,role,blurb,tags,live='',repo='')=>({id,kind:'build',variant,title,role,blurb,tags,live,repo});
 const f=(id,title,src,blurb,tags)=>({id,kind:'folio',title,role:'Character design',blurb,tags,src});
 export const WORKS=[
-  b('w1',0,'Nyaeko · The Grimoire','Frontend & UX','A four-act scrollytelling portfolio built around clear hierarchy, motion and custom character poses.',['React + Vite','UX & Motion']),
+  b('w1',0,'Grimoire','Frontend & UX','A four-act scrollytelling portfolio built around clear hierarchy, motion and custom character poses.',['React + Vite','UX & Motion'],'','https://github.com/Nyaeko47/grimoire'),
   f('f1','Model default',S.model,'Base standing reference used to check proportions and outfit consistency.',['Reference','Full body']),
-  b('w2',1,'[BUILD_2_TITLE]','Backend / Game Dev','[BUILD_2_DESCRIPTION]',['Backend','Systems']),
+  b('w2',1,'State & Tick Engine','Backend / Game Dev','Deterministic game state transitions, timers and data contracts built to stay predictable under load.',['Backend','Game Dev','State']),
   f('f2','Folio anchor',S.n3,'Anchor pose used for specimen cards and the bench header.',['Pose','Folio']),
-  b('w3',2,'[BUILD_3_TITLE]','Game Dev / Frontend','[BUILD_3_DESCRIPTION]',['Game Dev','UI']),
+  b('w3',2,'Combat & HUD Prototype','Game Dev / Frontend','Playable gameplay loop and diegetic UI focused on responsive feel and clear player affordance.',['Game Dev','Frontend','UX']),
   f('f3','Craft study',S.n5,'Focused pose used for the technical specimens view.',['Pose','Craft'])
 ];
 
