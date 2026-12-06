@@ -29,7 +29,7 @@ export function ActI(){
         <dl className="plates rv">
           <div><dt>Focus</dt><dd>Game · Back · Front</dd></div>
           <div><dt>Repo</dt><dd>{PROFILE.repo?<a href={PROFILE.repo} target="_blank" rel="noreferrer">Nyaeko47/grimoire</a>:<span className="ph">Not on GitHub yet</span>}</dd></div>
-          <div><dt>Live</dt><dd>{PROFILE.live?<a href={PROFILE.live} target="_blank" rel="noreferrer">Live Site</a>:<span className="ph">Unpublished</span>}</dd></div>
+          <div><dt>Status</dt><dd><span className="ph">Active</span></dd></div>
         </dl>
       </div>
     </section>);
