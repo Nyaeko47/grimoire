@@ -20,10 +20,10 @@ export const STACK=[
     ['React & Vite','Component architecture and crisp client state.'],
     ['UX & Layout','Readable hierarchy, clear affordances and zero visual clutter.'],
     ['Motion & A11y','Purposeful transitions, keyboard support and reduced-motion care.']]},
-  {tag:'TOOLING',name:'Tooling & Pipelines',note:'Practical scripts and asset workflows.',items:[
-    ['Dev & Build Scripts','Small utilities that cut repetitive setup and boilerplate.'],
-    ['Sprite & Asset Prep','Trimming, naming and organizing character poses cleanly.'],
-    ['Debugging & QA','Reproducing edge cases fast and keeping builds tidy.']]}
+  {tag:'QA',name:'Quality Assurance & Testing',note:'Catching regressions, edge cases and layout breaks before they ship.',items:[
+    ['Regression & Edge Cases','Reproducing awkward inputs, rapid state toggles and boundary conditions cleanly.'],
+    ['Layout & Viewport Audits','Checking aspect ratios, overflow, hit targets and motion clearance across screens.'],
+    ['Build & Release Checks','Verifying production bundles, asset paths and live deploys without silent breakage.']]}
 ];
 export const VIAL_COLORS=['#9b5cff','#d4af37','#e0709a','#5cc8c0'];
 
