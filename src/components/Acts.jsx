@@ -73,7 +73,7 @@ export function ActII({sound}){
       return i;
     });
   };
-  // The stream rises cleanly above neighboring flask necks, arcs over the shelf, and lands in the vessel.
+  // Route the stream clearly above the shelf's top edge before arcing into the vessel.
   useLayoutEffect(()=>{
     if(v==null){setPath(null);return;}
     let settleTimer;
@@ -91,28 +91,29 @@ export function ActII({sound}){
       const scaleX=svgW/80;
       const scaleY=svgH/130;
 
-      // Flask spout center in SVG space (40, 6), rotated 36deg clockwise around pivot (40, 116)
+      // Flask spout center in SVG space (40, 4), rotated 36deg clockwise around pivot (40, 116)
       const th=36*Math.PI/180;
       const cos=Math.cos(th),sin=Math.sin(th);
       const px=40,py=116;
-      const sx=40-px,sy=6-py;
+      const sx=40-px,sy=4-py;
       const rotX=px+(sx*cos-sy*sin);
       const rotY=py+(sx*sin+sy*cos);
 
       const mx=slotLeft+rotX*scaleX;
       const my=slotTop+rotY*scaleY;
 
-      // Aim into the liquid pool inside the circular vessel
       const tx=ve.left-b.left+ve.width*0.5;
       const ty=ve.top-b.top+ve.height*0.56;
 
-      // Lift high enough to clear the tops of upright vials to the right, then sweep down into the vessel
-      const clearanceY=Math.min(my,ty)-Math.max(74,svgH*0.58);
+      // Force the stream above the shelf top line first so it clears upright vial tops
+      const shelfTopInBench=sh.top-b.top;
+      const clearTop=Math.min(my,shelfTopInBench)-26;
       const spanX=tx-mx;
-      const ctrl1x=mx+spanX*0.28;
-      const ctrl1y=clearanceY;
-      const ctrl2x=mx+spanX*0.74;
-      const ctrl2y=clearanceY-10;
+
+      const ctrl1x=mx+spanX*0.12;
+      const ctrl1y=clearTop;
+      const ctrl2x=mx+spanX*0.68;
+      const ctrl2y=clearTop-8;
 
       setPath({
         tx,
