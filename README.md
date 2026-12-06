@@ -2,8 +2,7 @@
 
 Portfolio built with React and Vite, structured around a four-act layout with tactile vial mechanics, synthesized Web Audio cues, and custom character sprites made with VRoid.
 
-**Live:** Pending deployment  
-**Repository:** https://github.com/Nyaeko47/grimoire
+**Live:** https://grimoire-rose.vercel.app/
 
 ## Structure
 
