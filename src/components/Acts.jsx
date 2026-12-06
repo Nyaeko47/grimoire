@@ -105,15 +105,15 @@ export function ActII({sound}){
       const tx=ve.left-b.left+ve.width*0.5;
       const ty=ve.top-b.top+ve.height*0.56;
 
-      // Force the stream above the shelf top line first so it clears upright vial tops
+      // Force the stream higher above the shelf top so it clears upright vial tops cleanly
       const shelfTopInBench=sh.top-b.top;
-      const clearTop=Math.min(my,shelfTopInBench)-26;
+      const clearTop=Math.min(my,shelfTopInBench)-44;
       const spanX=tx-mx;
 
-      const ctrl1x=mx+spanX*0.12;
+      const ctrl1x=mx+spanX*0.14;
       const ctrl1y=clearTop;
-      const ctrl2x=mx+spanX*0.68;
-      const ctrl2y=clearTop-8;
+      const ctrl2x=mx+spanX*0.70;
+      const ctrl2y=clearTop-16;
 
       setPath({
         tx,
