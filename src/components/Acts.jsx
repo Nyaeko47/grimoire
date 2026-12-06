@@ -105,15 +105,15 @@ export function ActII({sound}){
       const tx=ve.left-b.left+ve.width*0.5;
       const ty=ve.top-b.top+ve.height*0.56;
 
-      // Force the stream higher above the shelf top so it clears upright vial tops cleanly
+      // Climb almost vertically right out of the spout before sweeping across to the vessel
       const shelfTopInBench=sh.top-b.top;
-      const clearTop=Math.min(my,shelfTopInBench)-44;
+      const clearTop=Math.min(my,shelfTopInBench)-54;
       const spanX=tx-mx;
 
-      const ctrl1x=mx+spanX*0.14;
-      const ctrl1y=clearTop;
-      const ctrl2x=mx+spanX*0.70;
-      const ctrl2y=clearTop-16;
+      const ctrl1x=mx+spanX*0.04;
+      const ctrl1y=clearTop-12;
+      const ctrl2x=mx+spanX*0.66;
+      const ctrl2y=clearTop-18;
 
       setPath({
         tx,
