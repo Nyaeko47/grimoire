@@ -9,7 +9,7 @@ const ACTS=[['I','Identity'],['II','Alchemy'],['III','Specimens'],['IV','Summons
 export default function App(){
   const reduced=useReducedMotion(),snd=useSound();
   const [ritual,setRitual]=useState(true),[rk,setRk]=useState(0),[insp,setInsp]=useState(null),[act,setAct]=useState(0),[toasts,setToasts]=useState([]);
-  const uid=useRef(0),mainRef=useRef(null),toastTimers=useRef(new Set());
+  const uid=useRef(0),mainRef=useRef(null),auraRef=useRef(null),toastTimers=useRef(new Set());
 
   const toast=useCallback(msg=>{
     const id=++uid.current;
@@ -44,12 +44,31 @@ export default function App(){
   },[]);
   useEffect(()=>()=>{toastTimers.current.forEach(clearTimeout);toastTimers.current.clear()},[]);
   useEffect(()=>{
+    const aura=auraRef.current;
+    if(!aura||reduced||!matchMedia('(pointer:fine)').matches)return;
+    const move=e=>{
+      if(e.pointerType!=='mouse')return;
+      aura.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;
+      aura.style.opacity='.72';
+    };
+    const hide=()=>{aura.style.opacity='0'};
+    addEventListener('pointermove',move,{passive:true});
+    addEventListener('blur',hide);
+    return()=>{
+      removeEventListener('pointermove',move);
+      removeEventListener('blur',hide);
+      hide();
+    };
+  },[reduced]);
+  useEffect(()=>{
     document.body.style.overflow=ritual?'hidden':'';
     if(mainRef.current)mainRef.current.inert=ritual;
   },[ritual]);
 
   return(
     <>
+      <div className="world-atmosphere" aria-hidden="true"/>
+      <div className="pointer-aura" ref={auraRef} aria-hidden="true"/>
       <header className="bar">
         <a className="brand" href="#act1" onClick={e=>{e.preventDefault();jump(0)}}>
           <img className="mark" src={S.n1} alt="" draggable="false"/><span>Nyaeko<em>The Grimoire</em></span>

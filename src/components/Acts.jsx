@@ -68,7 +68,11 @@ export function ActI(){
         <h1 className="rv">{PROFILE.name}</h1>
         <p className="cap rv">{PROFILE.role}</p>
         {/* EDIT HERE: your philosophy */}
-        <p className="cap big rv">UX over whatever—clear structure, honest feedback and nothing added just to fill space.</p>
+        <p className="cap big rv">UX over whatever, with clear structure, honest feedback and nothing added just to fill space.</p>
+        <div className="hero-actions rv">
+          <a className="story-link primary" href="#act3">Explore the work <span aria-hidden="true">↘</span></a>
+          <a className="story-link secondary" href="#act4">Send a message</a>
+        </div>
         <dl className="plates rv">
           <div><dt>Focus</dt><dd>Game · Back · Front</dd></div>
           <div><dt>Repo</dt><dd>{PROFILE.repo?<a href={PROFILE.repo} target="_blank" rel="noreferrer">Nyaeko47/grimoire</a>:<span className="ph">Not on GitHub yet</span>}</dd></div>

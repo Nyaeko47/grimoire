@@ -15,7 +15,7 @@ export default function RuneGate({reduced,onDone,play}){
   },[]);
   useEffect(()=>{
     root.current?.focus();
-    const t=setTimeout(go,reduced?1100:6400);
+    const t=setTimeout(go,reduced?700:2600);
     const key=e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
     addEventListener('keydown',key);
     return()=>{clearTimeout(t);removeEventListener('keydown',key)};
