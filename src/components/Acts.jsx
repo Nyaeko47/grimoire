@@ -9,14 +9,55 @@ const isPh=v=>!v||/\[[A-Z_ :]+\]/.test(v);
 const Ext=({href,children})=>isPh(href)?<span className="ph">{href||'Pending'}</span>:<a href={href} target="_blank" rel="noreferrer">{children}</a>;
 // Every sprite sits in a fixed box, contained and anchored to the bottom, so switching poses never shifts layout.
 const Sprite=({src,className='',alt=''})=><img className={'sprite '+className} src={src} alt={alt} draggable="false"/>;
+function usePointerTilt(max=4){
+  const ref=useRef(null);
+  useEffect(()=>{
+    const el=ref.current;
+    if(!el)return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let bounds;
+    const measure=()=>{bounds=el.getBoundingClientRect()};
+    const reset=()=>{
+      el.style.setProperty('--tilt-x','0deg');
+      el.style.setProperty('--tilt-y','0deg');
+      el.classList.remove('tilt-live');
+      bounds=null;
+    };
+    const move=e=>{
+      if(reduced.matches||e.pointerType!=='mouse')return;
+      if(!bounds)measure();
+      if(!bounds.width||!bounds.height)return;
+      const x=((e.clientX-bounds.left)/bounds.width-.5)*2;
+      const y=((e.clientY-bounds.top)/bounds.height-.5)*2;
+      el.style.setProperty('--tilt-x',`${(-y*max).toFixed(2)}deg`);
+      el.style.setProperty('--tilt-y',`${(x*max).toFixed(2)}deg`);
+      el.classList.add('tilt-live');
+    };
+    const reduceChanged=()=>{if(reduced.matches)reset()};
+    el.addEventListener('pointerenter',measure);
+    el.addEventListener('pointermove',move,{passive:true});
+    el.addEventListener('pointerleave',reset);
+    window.addEventListener('resize',measure,{passive:true});
+    reduced.addEventListener('change',reduceChanged);
+    return()=>{
+      el.removeEventListener('pointerenter',measure);
+      el.removeEventListener('pointermove',move);
+      el.removeEventListener('pointerleave',reset);
+      window.removeEventListener('resize',measure);
+      reduced.removeEventListener('change',reduceChanged);
+      reset();
+    };
+  },[max]);
+  return ref;
+}
 
 /* ---------------------------------------------------------------- Act I */
 const POSES=[[S.n1,'Hello','Hi there.'],[S.n2,'Mid-stride','Welcome in!']];
 export function ActI(){
-  const [p,setP]=useState(0);
+  const [p,setP]=useState(0),tilt=usePointerTilt(3.2);
   return(
     <section id="act1" className="act a1" aria-label="Act I, Identity">
-      <button className="hero rv wipe" onClick={()=>setP((p+1)%POSES.length)} aria-label={`${PROFILE.name}, ${POSES[p][1]}. Activate to change pose.`}>
+      <button ref={tilt} className="hero rv wipe tilt-surface" onClick={()=>setP((p+1)%POSES.length)} aria-label={`${PROFILE.name}, ${POSES[p][1]}. Activate to change pose.`}>
         <span className="hatch"/><span className="aura"/>
         {POSES.map((x,i)=><img key={i} className={'sprite pose'+(i===p?' on':'')} src={x[0]} alt="" draggable="false"/>)}
         <span className="bubble" key={'b'+p}>{POSES[p][2]}</span>
@@ -40,7 +81,7 @@ export function ActI(){
 /* --------------------------------------------------------------- Act II */
 const FLASK='M30 6h20v32l22 48c6 14-4 30-18 30H26C12 116 2 100 8 86l22-48z';
 function Vial({s,i,on,pick,reg}){
-  const gesture=useRef({start:null,drag:0,hover:0});
+  const gesture=useRef({start:null,drag:0,hover:0}),tilt=usePointerTilt(2.4);
   const rotate=(el,selected=on)=>{
     const {drag,hover}=gesture.current;
     el.style.setProperty('--rot',(selected?36:Math.max(-4,Math.min(56,drag))+hover)+'deg');
@@ -52,7 +93,7 @@ function Vial({s,i,on,pick,reg}){
     if(hit)pick(i);
   };
   return(
-    <button ref={el=>reg(i,el)} className={'vial'+(on?' on':'')} style={{'--c':VIAL_COLORS[i],'--rot':(on?36:0)+'deg'}} aria-pressed={on} aria-label={`${pad(i+1)} ${s.tag}. Pour this vial.`}
+    <button ref={el=>{reg(i,el);tilt.current=el}} className={'vial tilt-surface'+(on?' on':'')} style={{'--c':VIAL_COLORS[i],'--rot':(on?36:0)+'deg'}} aria-pressed={on} aria-label={`${pad(i+1)} ${s.tag}. Pour this vial.`}
       onPointerDown={e=>{gesture.current.start=e.clientX;gesture.current.drag=0;e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerMove={e=>{
         const g=gesture.current;
@@ -194,8 +235,9 @@ function BuildArt({v}){
 }
 function Panel({w,i,open}){
   const n=pad(WORKS.indexOf(w)+1);
+  const tilt=usePointerTilt(5.2);
   return(
-    <button className="panel project rv wipe" style={{'--i':i}} onClick={()=>open(w)} aria-label={`Open ${w.title} project dossier`}>
+    <button ref={tilt} className="panel project rv wipe tilt-surface" style={{'--i':i}} onClick={()=>open(w)} aria-label={`Open ${w.title} project dossier`}>
       <span className="art">
         <BuildArt v={w.variant}/>
       </span>
@@ -219,11 +261,12 @@ const VARIATIONS=[
 ];
 function NyaekoFolio({open}){
   const [selected,setSelected]=useState(0);
+  const defaultTilt=usePointerTilt(3.2),variationsTilt=usePointerTilt(4);
   const variation=VARIATIONS[selected];
   const step=direction=>setSelected(index=>(index+direction+VARIATIONS.length)%VARIATIONS.length);
   return(
     <div className="folio-grid">
-      <article className="folio-card model-default rv">
+      <article ref={defaultTilt} className="folio-card model-default rv tilt-surface">
         <button className="folio-image" type="button" onClick={()=>open(MODEL_DEFAULT)} aria-label="Open the full-body Model Default image">
           <img className="sprite" src={S.model} alt="Nyaeko, full-body default character model" draggable="false"/>
         </button>
@@ -233,7 +276,7 @@ function NyaekoFolio({open}){
           <p className="folio-detail">Base standing reference used to check proportions and outfit consistency.</p>
         </div>
       </article>
-      <article className="folio-card variations rv">
+      <article ref={variationsTilt} className="folio-card variations rv tilt-surface">
         <div className="variation-stage">
           <img key={variation.label} src={variation.src} alt={`Nyaeko sprite ${variation.label}`} draggable="false"/>
           <button className="variation-arrow previous" type="button" onClick={()=>step(-1)} aria-label="Show previous Nyaeko sprite">‹</button>
