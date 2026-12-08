@@ -9,12 +9,16 @@ const ACTS=[['I','Identity'],['II','Alchemy'],['III','Specimens'],['IV','Summons
 export default function App(){
   const reduced=useReducedMotion(),snd=useSound();
   const [ritual,setRitual]=useState(true),[rk,setRk]=useState(0),[insp,setInsp]=useState(null),[act,setAct]=useState(0),[toasts,setToasts]=useState([]);
-  const uid=useRef(0),mainRef=useRef(null);
+  const uid=useRef(0),mainRef=useRef(null),toastTimers=useRef(new Set());
 
   const toast=useCallback(msg=>{
     const id=++uid.current;
     setToasts(a=>[...a.slice(-2),{id,msg}]);
-    setTimeout(()=>setToasts(a=>a.filter(t=>t.id!==id)),2800);
+    const timer=setTimeout(()=>{
+      toastTimers.current.delete(timer);
+      setToasts(a=>a.filter(t=>t.id!==id));
+    },2800);
+    toastTimers.current.add(timer);
   },[]);
   const jump=n=>document.getElementById('act'+(n+1))?.scrollIntoView({behavior:reduced?'auto':'smooth'});
   const done=useCallback(()=>setRitual(false),[]);
@@ -29,12 +33,11 @@ export default function App(){
     return()=>io.disconnect();
   },[ritual]);
   useEffect(()=>{
-    const ao=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setAct(+e.target.id.slice(3)-1)}),{threshold:.5});
+    const ao=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setAct(+e.target.id.slice(3)-1)}),{threshold:.35});
     document.querySelectorAll('.act').forEach(el=>ao.observe(el));
-    const sc=()=>document.documentElement.style.setProperty('--prog',(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(3));
-    addEventListener('scroll',sc,{passive:true});sc();
-    return()=>{ao.disconnect();removeEventListener('scroll',sc)};
+    return()=>ao.disconnect();
   },[]);
+  useEffect(()=>()=>{toastTimers.current.forEach(clearTimeout);toastTimers.current.clear()},[]);
   useEffect(()=>{
     document.body.style.overflow=ritual?'hidden':'';
     if(mainRef.current)mainRef.current.inert=ritual;

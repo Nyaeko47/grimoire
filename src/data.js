@@ -42,7 +42,7 @@ export const WORKS=[
 export const CONTACT={
   email:'nyaeko4710@gmail.com',
   github:'https://github.com/Nyaeko47',
-  social:'https://www.instagram.com/jtine_47/',
+  social:'https://nyaeko.itch.io/',
   status:'WORKING · OPEN TO WHAT FITS',
   year:'2026'
 };

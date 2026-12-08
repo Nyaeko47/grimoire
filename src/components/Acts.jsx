@@ -1,12 +1,14 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {SPRITES as S} from '../assets.js';
 import {CONTACT,INTENTS,PROFILE,STACK,VIAL_COLORS,WORKS} from '../data.js';
+import portraitJpeg from '../assets/portrait.jpeg';
+import portraitJpg from '../assets/portrait.jpg';
 
 const pad=n=>String(n).padStart(2,'0');
 const isPh=v=>!v||/\[[A-Z_ :]+\]/.test(v);
 const Ext=({href,children})=>isPh(href)?<span className="ph">{href||'Pending'}</span>:<a href={href} target="_blank" rel="noreferrer">{children}</a>;
 // Every sprite sits in a fixed box, contained and anchored to the bottom, so switching poses never shifts layout.
-const Sprite=({src,className=''})=><img className={'sprite '+className} src={src} alt="" draggable="false"/>;
+const Sprite=({src,className='',alt=''})=><img className={'sprite '+className} src={src} alt={alt} draggable="false"/>;
 
 /* ---------------------------------------------------------------- Act I */
 const POSES=[[S.n1,'Hello','Hi there.'],[S.n2,'Mid-stride','Welcome in!']];
@@ -162,40 +164,88 @@ export function ActII({sound}){
 
 // Scroll bridge between Act II and III: a full-body Nyaeko walks across as you scroll.
 export function Bridge(){
-  const ref=useRef(null);
-  useEffect(()=>{
-    const el=ref.current;
-    const f=()=>{const r=el.getBoundingClientRect();el.style.setProperty('--p',Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height))).toFixed(3))};
-    f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);
-    return()=>{removeEventListener('scroll',f);removeEventListener('resize',f)};
-  },[]);
-  return <div className="bridge" ref={ref} aria-hidden="true"><i/><Sprite src={S.n4}/></div>;
+  return <div className="bridge" aria-hidden="true"><i/><Sprite src={S.n4}/></div>;
 }
 
 /* -------------------------------------------------------------- Act III */
 function BuildArt({v}){
   const V=[
-    <><rect x="14" y="40" width="132" height="34" fill="#9b5cff" opacity=".35"/><rect x="14" y="84" width="40" height="52" fill="#d4af37" opacity=".8"/><rect x="60" y="100" width="40" height="36" fill="#9b5cff" opacity=".7"/><rect x="106" y="70" width="40" height="66" fill="#d4af37" opacity=".5"/><path d="M14 152h132M14 162h92M14 172h60" stroke="#f3efea" opacity=".35"/></>,
-    <><rect x="14" y="40" width="132" height="76" fill="#9b5cff" opacity=".28"/><circle cx="80" cy="78" r="22" fill="none" stroke="#d4af37" strokeWidth="2"/><path d="M62 78h36M80 60v36" stroke="#d4af37"/><rect x="14" y="128" width="70" height="8" fill="#f3efea" opacity=".7"/><rect x="14" y="144" width="100" height="5" fill="#f3efea" opacity=".3"/><rect x="14" y="160" width="46" height="18" fill="#d4af37"/></>,
-    <><path d="M40 70L80 110L124 66M80 110V160" stroke="#9b5cff" strokeWidth="2" fill="none"/><circle cx="40" cy="70" r="12" fill="#d4af37"/><circle cx="80" cy="110" r="16" fill="#9b5cff"/><circle cx="124" cy="66" r="10" fill="#f3efea" opacity=".8"/><circle cx="80" cy="164" r="9" fill="#d4af37" opacity=".7"/></>
+    <><rect x="14" y="40" width="132" height="34" fill="#9b5cff" opacity=".35"/><rect x="14" y="84" width="40" height="52" fill="#d8b268" opacity=".8"/><rect x="60" y="100" width="40" height="36" fill="#9b5cff" opacity=".7"/><rect x="106" y="70" width="40" height="66" fill="#d8b268" opacity=".5"/><path d="M14 152h132M14 162h92M14 172h60" stroke="#efe7f8" opacity=".35"/></>,
+    <><rect x="14" y="40" width="132" height="76" fill="#9b5cff" opacity=".28"/><circle cx="80" cy="78" r="22" fill="none" stroke="#d8b268" strokeWidth="2"/><path d="M62 78h36M80 60v36" stroke="#d8b268"/><rect x="14" y="128" width="70" height="8" fill="#efe7f8" opacity=".7"/><rect x="14" y="144" width="100" height="5" fill="#efe7f8" opacity=".3"/><rect x="14" y="160" width="46" height="18" fill="#d8b268"/></>,
+    <><path d="M40 70L80 110L124 66M80 110V160" stroke="#9b5cff" strokeWidth="2" fill="none"/><circle cx="40" cy="70" r="12" fill="#d8b268"/><circle cx="80" cy="110" r="16" fill="#9b5cff"/><circle cx="124" cy="66" r="10" fill="#efe7f8" opacity=".8"/><circle cx="80" cy="164" r="9" fill="#d8b268" opacity=".7"/></>
   ];
   return(
     <svg className="buildart" viewBox="0 0 160 200" aria-hidden="true">
       <rect width="160" height="200" fill="#1a1128"/><rect width="160" height="22" fill="#0b0910"/>
-      <circle cx="10" cy="11" r="3" fill="#d4af37"/><circle cx="20" cy="11" r="3" fill="#9b5cff"/><circle cx="30" cy="11" r="3" fill="#f3efea" opacity=".6"/>
+      <circle cx="10" cy="11" r="3" fill="#d8b268"/><circle cx="20" cy="11" r="3" fill="#9b5cff"/><circle cx="30" cy="11" r="3" fill="#efe7f8" opacity=".6"/>
       {V[v%3]}
     </svg>);
 }
 function Panel({w,i,open}){
-  const f=w.kind==='folio',n=pad(WORKS.indexOf(w)+1);
+  const n=pad(WORKS.indexOf(w)+1);
   return(
-    <button className={'panel rv wipe '+w.kind} style={{'--i':i}} onClick={()=>open(w)}>
+    <button className="panel project rv wipe" style={{'--i':i}} onClick={()=>open(w)} aria-label={`Open ${w.title} project dossier`}>
       <span className="art">
-        {f?<><Sprite src={w.src}/><Sprite src={S.n6} className="peek"/></>:<BuildArt v={w.variant}/>}
+        <BuildArt v={w.variant}/>
       </span>
-      <span className="cap2"><b>Plate {n} · {f?'Folio':'Build'}</b>{w.title}<small>{w.role}</small></span>
+      <span className="cap2"><b>Plate {n} · Build</b>{w.title}<small>{w.role}</small></span>
     </button>);
 }
+
+const MODEL_DEFAULT={
+  kind:'folio',
+  title:'Model Default',
+  role:'Programmer persona',
+  blurb:'Nyaeko is my programmer persona: a quirky internet person who turns into an introvert outside her shell (her room).',
+  tags:['Reference','Full body'],
+  src:S.model
+};
+const VARIATIONS=[
+  {label:'n1',src:S.n1},{label:'n2',src:S.n2},{label:'n3',src:S.n3},
+  {label:'n4',src:S.n4},{label:'n5',src:S.n5},{label:'n6',src:S.n6},
+  {label:'n7',src:S.n7},{label:'portrait.jpeg',src:portraitJpeg},
+  {label:'portrait.jpg',src:portraitJpg},{label:'modeldefault.png',src:S.model}
+];
+function NyaekoFolio({open}){
+  const [selected,setSelected]=useState(0);
+  const variation=VARIATIONS[selected];
+  const step=direction=>setSelected(index=>(index+direction+VARIATIONS.length)%VARIATIONS.length);
+  return(
+    <div className="folio-grid">
+      <article className="folio-card model-default rv">
+        <button className="folio-image" type="button" onClick={()=>open(MODEL_DEFAULT)} aria-label="Open the full-body Model Default image">
+          <img className="sprite" src={S.model} alt="Nyaeko, full-body default character model" draggable="false"/>
+        </button>
+        <div className="folio-copy">
+          <h3>Model Default</h3>
+          <p>Nyaeko is my programmer persona: a quirky internet person who turns into an introvert outside her shell (her room).</p>
+          <p className="folio-detail">Base standing reference used to check proportions and outfit consistency.</p>
+        </div>
+      </article>
+      <article className="folio-card variations rv">
+        <div className="variation-stage">
+          <img key={variation.label} src={variation.src} alt={`Nyaeko sprite ${variation.label}`} draggable="false"/>
+          <button className="variation-arrow previous" type="button" onClick={()=>step(-1)} aria-label="Show previous Nyaeko sprite">‹</button>
+          <button className="variation-arrow next" type="button" onClick={()=>step(1)} aria-label="Show next Nyaeko sprite">›</button>
+          <span className="variation-name" aria-live="polite">{variation.label}</span>
+        </div>
+        <div className="folio-copy variation-copy">
+          <h3>Model Variations</h3>
+          <div className="variation-thumbs" role="group" aria-label="Choose a Nyaeko sprite">
+            {VARIATIONS.map((item,index)=>
+              <button key={item.label} type="button" aria-label={`Show ${item.label}`} aria-pressed={selected===index} onClick={()=>setSelected(index)}>
+                <img src={item.src} alt="" draggable="false"/>
+              </button>)}
+          </div>
+          <div className="variation-notes">
+            <p><b>Folio anchor</b> Anchor pose used for specimen cards and the bench header.</p>
+            <p><b>Craft study</b> Focused pose used for the technical specimens view.</p>
+          </div>
+        </div>
+      </article>
+    </div>);
+}
+
 export function ActIII({open}){
   return(
     <section id="act3" className="act a3" aria-label="Act III, Specimens">
@@ -207,35 +257,37 @@ export function ActIII({open}){
         <g stroke="rgba(212,175,55,.35)" fill="none"><path d="M96 46l10 40-14 40M480 40l16 50-12 40M944 60l12 44-14 40"/></g>
       </svg>
       <header className="rv"><p className="mono">Act III · Specimen plates</p><h2>The Shattered Pillars</h2></header>
-      <div className="strip">{WORKS.map((w,i)=><Panel key={w.id} w={w} i={i} open={open}/>)}</div>
+      <div className="project-grid">{WORKS.filter(w=>w.kind==='build').map((w,i)=><Panel key={w.id} w={w} i={i} open={open}/>)}</div>
+      <NyaekoFolio open={open}/>
     </section>);
 }
 
 export function Inspector({w,onClose}){
-  const box=useRef(null),[view,setView]=useState('plate'),f=w.kind==='folio',n=pad(WORKS.indexOf(w)+1);
+  const box=useRef(null),f=w.kind==='folio',index=WORKS.indexOf(w),n=pad(index+1);
   useEffect(()=>{
-    const prev=document.activeElement;box.current?.focus();
+    const prev=document.activeElement,bodyOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    box.current?.focus();
     const k=e=>{
       if(e.key==='Escape'){onClose();return}
       if(e.key!=='Tab')return;
-      const q=[...box.current.querySelectorAll('button,a[href]')];if(!q.length)return;
+      const q=[...box.current.querySelectorAll('button:not(:disabled),a[href]')];if(!q.length)return;
       const a=q[0],z=q[q.length-1];
       if(e.shiftKey&&(document.activeElement===a||document.activeElement===box.current)){e.preventDefault();z.focus()}
       else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
     };
     document.addEventListener('keydown',k);
-    return()=>{document.removeEventListener('keydown',k);prev?.focus?.()};
+    return()=>{document.removeEventListener('keydown',k);document.body.style.overflow=bodyOverflow;prev?.focus?.()};
   },[onClose]);
   return(
     <div className="scrim" onClick={e=>e.target===e.currentTarget&&onClose()}>
       <div className="insp" role="dialog" aria-modal="true" aria-labelledby="insp-t" tabIndex={-1} ref={box}>
         <div className="tray">
-          {f?<Sprite src={view==='body'?S.model:w.src} className="big" key={view}/>:<div className="buildbox"><BuildArt v={w.variant}/></div>}
+          {f?<Sprite src={w.src||S.model} className="big" alt="Full-body Nyaeko character model"/>:<div className="buildbox"><BuildArt v={w.variant}/></div>}
         </div>
         <div className="dos">
-          <p className="kind">Dossier · Plate {n}</p>
+          <p className="kind">{f?'Nyaeko folio':`Dossier · Plate ${n}`}</p>
           <h3 id="insp-t">{w.title}</h3>
-          {f&&<div className="views" role="group" aria-label="View"><button aria-pressed={view==='plate'} onClick={()=>setView('plate')}>Plate</button><button aria-pressed={view==='body'} onClick={()=>setView('body')}>Full body</button></div>}
           <dl className="rows">
             <dt>Kind</dt><dd>{f?'Character folio':'Build'}</dd>
             <dt>Role</dt><dd>{w.role}</dd>
@@ -286,11 +338,11 @@ export function ActIV({toast,sound}){
           <div className="sealrow">
             <div>
               <button type="button" className="ghost" onClick={()=>setPeek(p=>!p)} aria-expanded={shown}>{shown?'Hide channels':'Just show me the channels'}</button>
-              {shown&&<ul className="channels">{CH.map(([k,v])=><li key={k}><b>{k}</b><span className="ph">{v}</span><button type="button" className="btn" onClick={()=>copy(v)}>Copy</button></li>)}</ul>}
+              {shown&&              <ul className="channels">{CH.map(([k,v])=><li key={k}><b>{k}</b><a className="ph" href={k==='Email'?`mailto:${v}`:v} target={k==='Email'?undefined:'_blank'} rel={k==='Email'?undefined:'noreferrer'}>{v}</a><button type="button" className="btn" onClick={()=>copy(v)}>Copy</button></li>)}</ul>}
             </div>
-            <button type="submit" className={'seal'+(stamp?' stamp':'')+(sealed?' done':'')} disabled={sealed} aria-label={sealed?'Sealed':'Press the wax seal to send'}>
+            <button type="submit" className={'seal'+(stamp?' stamp':'')+(sealed?' done':'')} disabled={sealed||stamp} aria-busy={stamp} aria-label={sealed?'Sealed':stamp?'Sending':'Press the wax seal to send'}>
               <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle r="34"/><polygon points="0,-24 21,12 -21,12"/><polygon points="0,24 21,-12 -21,-12"/></svg>
-              <span>{sealed?'Sealed':'Press'}</span>
+              <span>{sealed?'Sealed':stamp?'Sending':'Press'}</span>
             </button>
           </div>
         </form>
