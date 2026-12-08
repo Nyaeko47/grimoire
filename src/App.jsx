@@ -29,7 +29,12 @@ export default function App(){
   useEffect(()=>{
     if(ritual)return;
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});
-    document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+    document.querySelectorAll('.act').forEach(section=>{
+      section.querySelectorAll('.rv').forEach((el,index)=>{
+        el.style.setProperty('--reveal-index',String(Math.min(index,5)));
+        io.observe(el);
+      });
+    });
     return()=>io.disconnect();
   },[ritual]);
   useEffect(()=>{

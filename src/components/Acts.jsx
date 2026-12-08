@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {SPRITES as S} from '../assets.js';
 import {CONTACT,INTENTS,PROFILE,STACK,VIAL_COLORS,WORKS} from '../data.js';
 import portraitJpeg from '../assets/portrait.jpeg';
@@ -40,17 +40,28 @@ export function ActI(){
 /* --------------------------------------------------------------- Act II */
 const FLASK='M30 6h20v32l22 48c6 14-4 30-18 30H26C12 116 2 100 8 86l22-48z';
 function Vial({s,i,on,pick,reg}){
-  const [a,setA]=useState(0),[hv,setHv]=useState(0),st=useRef(null);
-  const rot=on?36:Math.max(-4,Math.min(56,a))+hv;
-  const up=()=>{const hit=st.current!=null&&(a>22||Math.abs(a)<3);st.current=null;setA(0);if(hit)pick(i)};
+  const gesture=useRef({start:null,drag:0,hover:0});
+  const rotate=(el,selected=on)=>{
+    const {drag,hover}=gesture.current;
+    el.style.setProperty('--rot',(selected?36:Math.max(-4,Math.min(56,drag))+hover)+'deg');
+  };
+  const up=e=>{
+    const {start,drag}=gesture.current,hit=start!=null&&(drag>22||Math.abs(drag)<3);
+    gesture.current.start=null;gesture.current.drag=0;
+    rotate(e.currentTarget);
+    if(hit)pick(i);
+  };
   return(
-    <button ref={el=>reg(i,el)} className={'vial'+(on?' on':'')} style={{'--c':VIAL_COLORS[i],'--rot':rot+'deg'}} aria-pressed={on} aria-label={`${pad(i+1)} ${s.tag}. Pour this vial.`}
-      onPointerDown={e=>{st.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}}
+    <button ref={el=>reg(i,el)} className={'vial'+(on?' on':'')} style={{'--c':VIAL_COLORS[i],'--rot':(on?36:0)+'deg'}} aria-pressed={on} aria-label={`${pad(i+1)} ${s.tag}. Pour this vial.`}
+      onPointerDown={e=>{gesture.current.start=e.clientX;gesture.current.drag=0;e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerMove={e=>{
-        if(st.current!=null)setA((e.clientX-st.current)*.5);
-        else if(e.pointerType==='mouse'){const r=e.currentTarget.getBoundingClientRect();setHv(((e.clientX-r.left)/r.width-.5)*14)}
+        const g=gesture.current;
+        if(g.start!=null){g.drag=(e.clientX-g.start)*.5;rotate(e.currentTarget)}
+        else if(e.pointerType==='mouse'){const r=e.currentTarget.getBoundingClientRect();g.hover=((e.clientX-r.left)/r.width-.5)*14;rotate(e.currentTarget)}
       }}
-      onPointerLeave={()=>setHv(0)} onPointerUp={up} onPointerCancel={()=>{st.current=null;setA(0)}} onClick={e=>{if(e.detail===0)pick(i)}}>
+      onPointerLeave={e=>{gesture.current.hover=0;rotate(e.currentTarget)}} onPointerUp={up}
+      onPointerCancel={e=>{gesture.current.start=null;gesture.current.drag=0;rotate(e.currentTarget)}}
+      onClick={e=>{if(e.detail===0)pick(i)}}>
       <svg viewBox="0 0 80 130" aria-hidden="true">
         <defs><clipPath id={'cp'+i}><path d={FLASK}/></clipPath></defs>
         <g clipPath={`url(#cp${i})`}>
@@ -235,6 +246,7 @@ function NyaekoFolio({open}){
             {VARIATIONS.map((item,index)=>
               <button key={item.label} type="button" aria-label={`Show ${item.label}`} aria-pressed={selected===index} onClick={()=>setSelected(index)}>
                 <img src={item.src} alt="" draggable="false"/>
+                <span>{item.label==='modeldefault.png'?'default':item.label==='portrait.jpeg'?'portrait A':item.label==='portrait.jpg'?'portrait B':item.label.replace(/\.(jpeg|jpg|png)$/,'')}</span>
               </button>)}
           </div>
           <div className="variation-notes">
@@ -263,13 +275,20 @@ export function ActIII({open}){
 }
 
 export function Inspector({w,onClose}){
-  const box=useRef(null),f=w.kind==='folio',index=WORKS.indexOf(w),n=pad(index+1);
+  const box=useRef(null),closeTimer=useRef(null),closing=useRef(false),[isClosing,setIsClosing]=useState(false),f=w.kind==='folio',index=WORKS.indexOf(w),n=pad(index+1);
+  const dismiss=useCallback(()=>{
+    if(closing.current)return;
+    closing.current=true;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){onClose();return}
+    setIsClosing(true);
+    closeTimer.current=setTimeout(onClose,180);
+  },[onClose]);
   useEffect(()=>{
     const prev=document.activeElement,bodyOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
     box.current?.focus();
     const k=e=>{
-      if(e.key==='Escape'){onClose();return}
+      if(e.key==='Escape'){dismiss();return}
       if(e.key!=='Tab')return;
       const q=[...box.current.querySelectorAll('button:not(:disabled),a[href]')];if(!q.length)return;
       const a=q[0],z=q[q.length-1];
@@ -277,10 +296,10 @@ export function Inspector({w,onClose}){
       else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
     };
     document.addEventListener('keydown',k);
-    return()=>{document.removeEventListener('keydown',k);document.body.style.overflow=bodyOverflow;prev?.focus?.()};
-  },[onClose]);
+    return()=>{document.removeEventListener('keydown',k);clearTimeout(closeTimer.current);document.body.style.overflow=bodyOverflow;prev?.focus?.()};
+  },[dismiss]);
   return(
-    <div className="scrim" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className={'scrim'+(isClosing?' closing':'')} onClick={e=>e.target===e.currentTarget&&dismiss()}>
       <div className="insp" role="dialog" aria-modal="true" aria-labelledby="insp-t" tabIndex={-1} ref={box}>
         <div className="tray">
           {f?<Sprite src={w.src||S.model} className="big" alt="Full-body Nyaeko character model"/>:<div className="buildbox"><BuildArt v={w.variant}/></div>}
@@ -295,7 +314,7 @@ export function Inspector({w,onClose}){
             <dt>Tags</dt><dd>{w.tags.join(' · ')}</dd>
             {!f&&<><dt>Live</dt><dd><Ext href={w.live}>open site</Ext></dd><dt>Repo</dt><dd><Ext href={w.repo}>view source</Ext></dd></>}
           </dl>
-          <button className="btn" onClick={onClose}>Close dossier</button>
+          <button className="btn" onClick={dismiss}>Close dossier</button>
         </div>
       </div>
     </div>
