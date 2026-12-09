@@ -85,7 +85,7 @@ export default function App(){
           </button>
         </div>
       </header>
-      <main className="grimoire-world" ref={mainRef}>
+      <main className={`grimoire-world${ritual?'':' grimoire-open'}`} ref={mainRef}>
         <ActI/>
         <ActII sound={snd.play}/>
         <Bridge/>

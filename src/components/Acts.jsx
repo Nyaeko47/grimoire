@@ -54,11 +54,11 @@ function usePointerTilt(max=4){
 /* ---------------------------------------------------------------- Act I */
 const POSES=[[S.n1,'Hello','Hi there.'],[S.n2,'Mid-stride','Welcome in!']];
 export function ActI(){
-  const [p,setP]=useState(0),tilt=usePointerTilt(3.2);
+  const [p,setP]=useState(0),[arrived,setArrived]=useState(false),tilt=usePointerTilt(3.2);
   return(
     <section id="act1" className="act a1" aria-label="Act I, Identity">
       <div className="portrait-wrap">
-        <button ref={tilt} className="hero rv wipe tilt-surface" onClick={()=>setP((p+1)%POSES.length)} aria-label={`${PROFILE.name}, ${POSES[p][1]}. Activate to change pose.`}>
+        <button ref={tilt} className={'hero rv wipe tilt-surface'+(arrived?' arrival-done':'')} onAnimationEnd={e=>{if(e.animationName==='hero-arrive')setArrived(true)}} onClick={()=>setP((p+1)%POSES.length)} aria-label={`${PROFILE.name}, ${POSES[p][1]}. Activate to change pose.`}>
           <span className="hatch"/><span className="aura"/>
           {POSES.map((x,i)=><img key={i} className={'sprite pose'+(i===p?' on':'')} src={x[0]} alt="" draggable="false"/>)}
           <span className="tag">Pose {p+1}/{POSES.length} · {POSES[p][1]}</span>
