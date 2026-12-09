@@ -1367,10 +1367,10 @@ h2{font-size:clamp(3.2rem,6.6vw,6rem);line-height:1.02;text-shadow:none}
   .tools{gap:.3rem}
   .tools .btn:first-child{min-height:34px;padding:.35rem .65rem;font-size:.6rem}
   .tools .snd{min-width:36px;min-height:34px;padding:.25rem}
-  .act{padding:calc(var(--bar-size) + 24px) 1.15rem 3.5rem;gap:2rem}
+  .act{padding:calc(var(--bar-size) + 12px) 1.15rem 3.5rem;gap:2rem}
   .a1{grid-template-columns:1fr;grid-template-areas:"hero" "story";gap:1.5rem;align-content:center}
   .portrait-wrap{width:min(100%,430px)}
-  .hero{width:100%;height:clamp(260px,68svh,460px)}
+  .hero{width:100%;height:clamp(260px,48svh,400px)}
   .portrait-wrap .bubble{top:10%;right:-.45rem;max-width:140px;padding:.55rem .72rem;font-size:1.02rem}
   .story{gap:.8rem}
   .story h1{font-size:clamp(4.8rem,17vw,7rem)}

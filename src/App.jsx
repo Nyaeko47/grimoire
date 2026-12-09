@@ -38,9 +38,24 @@ export default function App(){
     return()=>io.disconnect();
   },[ritual]);
   useEffect(()=>{
-    const ao=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setAct(+e.target.id.slice(3)-1)}),{threshold:.35});
-    document.querySelectorAll('.act').forEach(el=>ao.observe(el));
-    return()=>ao.disconnect();
+    const sections=[...document.querySelectorAll('.act')];
+    let ao;
+    const observeActiveAct=()=>{
+      ao?.disconnect();
+      const inset=Math.round(window.innerHeight*.45);
+      ao=new IntersectionObserver(entries=>{
+        const active=entries.filter(entry=>entry.isIntersecting)
+          .sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+        if(active)setAct(Number(active.target.id.slice(3))-1);
+      },{rootMargin:`-${inset}px 0px -${inset}px 0px`,threshold:0});
+      sections.forEach(section=>ao.observe(section));
+    };
+    observeActiveAct();
+    window.addEventListener('resize',observeActiveAct);
+    return()=>{
+      ao?.disconnect();
+      window.removeEventListener('resize',observeActiveAct);
+    };
   },[]);
   useEffect(()=>()=>{toastTimers.current.forEach(clearTimeout);toastTimers.current.clear()},[]);
   useEffect(()=>{
