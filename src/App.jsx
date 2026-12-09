@@ -83,6 +83,7 @@ export default function App(){
   return(
     <>
       <div className="world-atmosphere" aria-hidden="true"/>
+      <div className="world-stars" aria-hidden="true"/>
       <div className="pointer-aura" ref={auraRef} aria-hidden="true"/>
       <header className="bar">
         <a className="brand" href="#act1" onClick={e=>{e.preventDefault();jump(0)}}>
