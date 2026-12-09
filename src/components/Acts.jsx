@@ -57,12 +57,14 @@ export function ActI(){
   const [p,setP]=useState(0),tilt=usePointerTilt(3.2);
   return(
     <section id="act1" className="act a1" aria-label="Act I, Identity">
-      <button ref={tilt} className="hero rv wipe tilt-surface" onClick={()=>setP((p+1)%POSES.length)} aria-label={`${PROFILE.name}, ${POSES[p][1]}. Activate to change pose.`}>
-        <span className="hatch"/><span className="aura"/>
-        {POSES.map((x,i)=><img key={i} className={'sprite pose'+(i===p?' on':'')} src={x[0]} alt="" draggable="false"/>)}
+      <div className="portrait-wrap">
+        <button ref={tilt} className="hero rv wipe tilt-surface" onClick={()=>setP((p+1)%POSES.length)} aria-label={`${PROFILE.name}, ${POSES[p][1]}. Activate to change pose.`}>
+          <span className="hatch"/><span className="aura"/>
+          {POSES.map((x,i)=><img key={i} className={'sprite pose'+(i===p?' on':'')} src={x[0]} alt="" draggable="false"/>)}
+          <span className="tag">Pose {p+1}/{POSES.length} · {POSES[p][1]}</span>
+        </button>
         <span className="bubble" key={'b'+p}>{POSES[p][2]}</span>
-        <span className="tag">Pose {p+1}/{POSES.length} · {POSES[p][1]}</span>
-      </button>
+      </div>
       <div className="story">
         <p className="mono rv">Act I · Frontispiece</p>
         <h1 className="rv">{PROFILE.name}</h1>
@@ -88,13 +90,13 @@ function Vial({s,i,on,pick,reg}){
   const gesture=useRef({start:null,drag:0,hover:0}),tilt=usePointerTilt(2.4);
   const rotate=(el,selected=on)=>{
     const {drag,hover}=gesture.current;
-    el.style.setProperty('--rot',(selected?36:Math.max(-4,Math.min(56,drag))+hover)+'deg');
+    el.style.setProperty('--rot',(selected?36:Math.max(-56,Math.min(56,drag))+hover)+'deg');
   };
   const up=e=>{
-    const {start,drag}=gesture.current,hit=start!=null&&(drag>22||Math.abs(drag)<3);
+    const {start,drag}=gesture.current,hit=start!=null;
     gesture.current.start=null;gesture.current.drag=0;
     rotate(e.currentTarget);
-    if(hit)pick(i);
+    if(hit||Math.abs(drag)>22)pick(i);
   };
   return(
     <button ref={el=>{reg(i,el);tilt.current=el}} className={'vial tilt-surface'+(on?' on':'')} style={{'--c':VIAL_COLORS[i],'--rot':(on?36:0)+'deg'}} aria-pressed={on} aria-label={`${pad(i+1)} ${s.tag}. Pour this vial.`}
@@ -265,7 +267,8 @@ const VARIATIONS=[
 ];
 function NyaekoFolio({open}){
   const [selected,setSelected]=useState(0);
-  const defaultTilt=usePointerTilt(3.2),variationsTilt=usePointerTilt(4);
+  const touchStart=useRef(null);
+  const defaultTilt=usePointerTilt(3.2),variationTilt=usePointerTilt(9);
   const variation=VARIATIONS[selected];
   const step=direction=>setSelected(index=>(index+direction+VARIATIONS.length)%VARIATIONS.length);
   return(
@@ -280,9 +283,21 @@ function NyaekoFolio({open}){
           <p className="folio-detail">Base standing reference used to check proportions and outfit consistency.</p>
         </div>
       </article>
-      <article ref={variationsTilt} className="folio-card variations rv tilt-surface">
-        <div className="variation-stage">
-          <img key={variation.label} src={variation.src} alt={`Nyaeko sprite ${variation.label}`} draggable="false"/>
+      <article className="folio-card variations rv">
+        <div ref={variationTilt} className="variation-stage" role="group" aria-label="Model variation preview" tabIndex={0}
+          onKeyDown={e=>{
+            if(e.key==='ArrowRight'){e.preventDefault();step(1)}
+            if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
+          }}
+          onPointerDown={e=>{if(e.pointerType==='touch'&&!e.target.closest('button'))touchStart.current=e.clientX}}
+          onPointerUp={e=>{
+            if(touchStart.current==null)return;
+            const delta=e.clientX-touchStart.current;
+            touchStart.current=null;
+            if(Math.abs(delta)>48)step(delta<0?1:-1);
+          }}
+          onPointerCancel={()=>{touchStart.current=null}}>
+          <img key={variation.label} className="variation-art" src={variation.src} alt={`Nyaeko sprite ${variation.label}`} draggable="false"/>
           <button className="variation-arrow previous" type="button" onClick={()=>step(-1)} aria-label="Show previous Nyaeko sprite">‹</button>
           <button className="variation-arrow next" type="button" onClick={()=>step(1)} aria-label="Show next Nyaeko sprite">›</button>
           <span className="variation-name" aria-live="polite">{variation.label}</span>
