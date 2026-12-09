@@ -831,10 +831,20 @@ body::before{
     radial-gradient(1px 1px at 83% 72%,rgba(255,193,182,.75) 50%,transparent 100%),
     radial-gradient(1.2px 1.2px at 94% 42%,rgba(241,236,232,.75) 50%,transparent 100%),
     radial-gradient(1px 1px at 31% 49%,rgba(241,236,232,.56) 50%,transparent 100%),
-    radial-gradient(1px 1px at 66% 89%,rgba(241,236,232,.65) 50%,transparent 100%);
+    radial-gradient(1px 1px at 66% 89%,rgba(241,236,232,.65) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 4% 43%,rgba(255,193,182,.76) 50%,transparent 100%),
+    radial-gradient(1px 1px at 14% 91%,rgba(241,236,232,.72) 50%,transparent 100%),
+    radial-gradient(1.4px 1.4px at 35% 21%,rgba(255,193,182,.68) 50%,transparent 100%),
+    radial-gradient(1px 1px at 44% 64%,rgba(241,236,232,.74) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 54% 37%,rgba(255,193,182,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 63% 75%,rgba(241,236,232,.62) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 77% 49%,rgba(255,193,182,.72) 50%,transparent 100%),
+    radial-gradient(1px 1px at 97% 91%,rgba(241,236,232,.8) 50%,transparent 100%);
   background-repeat:no-repeat;
   mask-image:linear-gradient(180deg,transparent,black 12%,black 88%,transparent);
-  animation:grimoire-star-drift 90s ease-in-out infinite alternate;
+  transform-origin:center;
+  transform:rotate(0deg);
+  animation:grimoire-orbit-sync 180s linear infinite;
 }
 .world-atmosphere::after{
   top:50%;
@@ -854,15 +864,12 @@ body::before{
   mask-image:radial-gradient(circle,transparent 0 33%,#000 33.2% 62%,transparent 62.2%);
   mix-blend-mode:screen;
   opacity:.42;
-  transform:translate3d(-50%,-50%,0);
-  animation:grimoire-orrery-turn 180s linear infinite;
+  translate:-50% -50%;
+  transform:rotate(0deg);
+  transform-origin:center;
+  animation:grimoire-orbit-sync 180s linear infinite;
 }
-@keyframes grimoire-star-drift{
-  to{transform:translate3d(1.5%,-1%,0) rotate(1deg) scale(1.03);opacity:.68}
-}
-@keyframes grimoire-orrery-turn{
-  to{transform:translate3d(-50%,-50%,0) rotate(360deg)}
-}
+@keyframes grimoire-orbit-sync{to{transform:rotate(360deg)}}
 .pointer-aura{
   background:radial-gradient(circle,rgba(255,114,95,.11),rgba(150,57,91,.045) 34%,transparent 70%);
   filter:blur(16px);
