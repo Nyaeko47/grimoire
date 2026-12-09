@@ -440,15 +440,15 @@ h2{font-size:clamp(3.2rem,7vw,6.6rem);line-height:.98;text-shadow:none}
 
 /* A portrait portal anchors the opening act, with the copy leading the eye. */
 .a1{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);grid-template-areas:"story hero";gap:clamp(2rem,7vw,8rem);align-items:center}
-.hero{grid-area:hero;justify-self:center;width:min(100%,620px);height:min(78svh,740px);min-height:500px;overflow:clip;border:1px solid rgba(255,255,255,.14);border-radius:49% 49% 3px 3px;background:radial-gradient(ellipse at 50% 44%,rgba(121,59,91,.33),rgba(26,18,29,.7) 53%,rgba(9,9,13,.4) 76%);box-shadow:inset 0 0 80px rgba(0,0,0,.2),0 25px 90px rgba(0,0,0,.24);isolation:isolate}
-.hero::before{position:absolute;inset:5%;z-index:0;content:"";border:1px solid rgba(255,192,181,.18);border-radius:49% 49% 3px 3px;box-shadow:inset 0 0 44px rgba(255,112,92,.035);pointer-events:none}
+.hero{grid-area:hero;justify-self:center;width:min(100%,620px);height:min(78svh,740px);min-height:500px;overflow:clip;border:1px solid rgba(255,255,255,.14);border-radius:49% 49% 3px 3px;background:radial-gradient(ellipse at 50% 56%,rgba(121,59,91,.42),rgba(26,18,29,.72) 53%,rgba(9,9,13,.4) 76%);box-shadow:inset 0 0 80px rgba(0,0,0,.2),0 25px 90px rgba(0,0,0,.24);isolation:isolate}
+.hero::before{position:absolute;inset:5%;z-index:0;content:"";border:1px solid rgba(255,192,181,.28);border-radius:49% 49% 3px 3px;box-shadow:inset 0 0 44px rgba(255,112,92,.055);pointer-events:none}
 .hero::after{position:absolute;inset:0;z-index:1;content:"";background:linear-gradient(180deg,transparent 58%,rgba(9,9,13,.4));pointer-events:none}
 .hatch{opacity:.13;background:repeating-linear-gradient(115deg,rgba(242,238,233,.18) 0 1px,transparent 1px 14px);transform:translateZ(-16px) scale(1.05)}
 .aura{width:92%;height:88%;background:radial-gradient(closest-side,rgba(255,112,92,.2),rgba(178,88,127,.1) 45%,transparent 78%)}
 .hero .sprite{left:-7%;top:-1%;width:114%;height:101%;transform:translateZ(38px) scale(.96);filter:drop-shadow(0 24px 48px rgba(0,0,0,.48)) saturate(1.06)}
 .hero .sprite.on{transform:translateZ(42px) scale(1);animation:hero-idle 5.2s ease-in-out 1s infinite}
 .bubble{top:12%;right:5%;padding:.7rem 1rem;background:var(--bone);border:0;border-radius:4px 16px 4px 16px;box-shadow:5px 5px 0 var(--gold);color:#171016;font-size:clamp(1.1rem,1.8vw,1.55rem);transform:translateZ(54px) rotate(2deg)}
-.tag{left:8%;bottom:5%;padding:.55rem .8rem;background:var(--gold);border:0;color:#190d12;font-size:.62rem;letter-spacing:.16em;transform:translateZ(24px)}
+.tag{left:8%;bottom:5%;z-index:3;padding:.55rem .8rem;background:var(--gold);border:0;color:#190d12;font-size:.62rem;letter-spacing:.16em;transform:translateZ(24px)}
 .story{grid-area:story;gap:clamp(.85rem,1.6vw,1.35rem);justify-items:start;max-width:760px}
 .story>.mono{margin:0;color:var(--gold)}
 .story h1{font-size:clamp(6rem,11.8vw,11rem);line-height:.82;letter-spacing:-.055em;text-shadow:none}
@@ -753,6 +753,7 @@ h2{font-size:clamp(3.2rem,7vw,6.6rem);line-height:.98;text-shadow:none}
 
 /* Preserve the sprite's source detail and choreograph her entrance from the sigil. */
 .hero .sprite{
+  z-index:2;
   left:50%;right:auto;top:auto;bottom:0;width:min(96%,440px);height:88%;
   object-position:center bottom;
   transform:translate3d(-50%,0,24px) scale(.96);
